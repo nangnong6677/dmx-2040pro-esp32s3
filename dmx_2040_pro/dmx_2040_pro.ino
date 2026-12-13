@@ -412,12 +412,12 @@ void rebuildRoles() {
     const Group& g = grp[gi]; if (!g.count) continue;
     for (int j = 0; j < g.count; j++) {
       int base = g.start - 1 + j * g.fp;
-      auto F = [&](uint8_t off, uint8_t fl, uint8_t aux) {
+      auto setRole = [&](uint8_t off, uint8_t fl, uint8_t aux) {
         if (off && off <= g.fp) { int c = base + off; if (c >= 1 && c <= 512) { chFlag[c] |= fl; if (fl == 2) chAux[c] = aux; } }
       };
-      F(g.dim, 1, 0); F(g.r, 1, 0); F(g.g, 1, 0); F(g.b, 1, 0); F(g.w, 1, 0);
-      F(g.st, 2, g.stOff); F(g.pan, 8, 0); F(g.tilt, 8, 0);
-      for (int k = 0; k < 3; k++) F(g.fo[k], 4, 0);
+      setRole(g.dim, 1, 0); setRole(g.r, 1, 0); setRole(g.g, 1, 0); setRole(g.b, 1, 0); setRole(g.w, 1, 0);
+      setRole(g.st, 2, g.stOff); setRole(g.pan, 8, 0); setRole(g.tilt, 8, 0);
+      for (int k = 0; k < 3; k++) setRole(g.fo[k], 4, 0);
     }
   }
 }
