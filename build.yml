@@ -1,0 +1,40 @@
+name: Build ESP32 firmware
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: Cài core ESP32 và thư viện
+        run: |
+          arduino-cli config init
+          arduino-cli config set library.enable_unsafe_install true
+          arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32@2.0.17 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli lib install --git-url https://github.com/me-no-dev/AsyncTCP.git
+          arduino-cli lib install --git-url https://github.com/me-no-dev/ESPAsyncWebServer.git
+
+      - name: Biên dịch (flash DIO 40MHz cho chắc, tương thích mọi module)
+        run: |
+          arduino-cli compile \
+            --fqbn esp32:esp32:esp32:PartitionScheme=default,FlashMode=dio,FlashFreq=40 \
+            --output-dir build \
+            dmx_2040_pro
+          ls -la build
+
+      - name: Tạo 1 file duy nhất để nạp ở địa chỉ 0x0
+        run: |
+          cp build/dmx_2040_pro.ino.merged.bin build/NAP_TAI_DIA_CHI_0x0.bin
+
+      - name: Lưu file bin
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-bin
+          path: build/*.bin
